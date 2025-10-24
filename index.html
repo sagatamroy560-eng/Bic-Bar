@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bic Bar - A Trusted Companion on the Path to Success</title>
+    
+    <!-- Firebase and Chart.js CDN Links -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* Global Styles */
+        :root {
+            --primary: #FFC107;
+            --white: #FFFFFF;
+            --dark: #212121;
+            --green: #4CAF50;
+            --red: #F44336;
+            --gray: #f5f5f5;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gray);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        /* Layout Components */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header & Navigation */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-links button:hover {
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        
+        .nav-links button.active {
+            background-color: var(--primary);
+            color: var(--dark);
+        }
+        
+        /* Page Sections */
+        .page {
+            display: none;
+            padding: 30px 0;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* Authentication Pages */
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+        
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            background-color: var(--primary);
+            color: var(--dark);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #e6ac00;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .auth-switch button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        /* Dashboard & Watchlist */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .crypto-card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .crypto-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .crypto-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .crypto-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+        }
+        
+        .crypto-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .crypto-symbol {
+            color: #777;
+            margin-left: 5px;
+        }
+        
+        .crypto-price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .price-change {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        
+        .positive {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--green);
+        }
+        
+        .negative {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--red);
+        }
+        
+        .watchlist-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: auto;
+            transition: transform 0.2s;
+        }
+        
+        .watchlist-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            height: 400px;
+        }
+        
+        /* Profile Page */
+        .profile-card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .profile-info {
+            margin-bottom: 20px;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 10px;
+            }
+            
+            .nav-links button {
+                padding: 6px 10px;
+                font-size: 0.9rem;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Navigation -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Bic Bar</div>
+                <div class="nav-links">
+                    <button id="dashboard-btn" class="active">Dashboard</button>
+                    <button id="watchlist-btn">Watchlist</button>
+                    <button id="profile-btn">Profile</button>
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Login Page -->
+    <section id="login-page" class="page active">
+        <div class="container">
+            <div class="auth-container">
+                <h2>Login to Bic Bar</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <div class="auth-switch">
+                    <p>Don't have an account? <button id="show-signup">Sign Up</button></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signup Page -->
+    <section id="signup-page" class="page">
+        <div class="container">
+            <div class="auth-container">
+                <h2>Create an Account</h2>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" required>
+                    </div>
+                    <button type="submit" class="btn">Sign Up</button>
+                </form>
+                <div class="auth-switch">
+                    <p>Already have an account? <button id="show-login">Login</button></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Page -->
+    <section id="dashboard-page" class="page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Top Cryptocurrencies</h1>
+                <div id="dashboard-loading" class="spinner"></div>
+            </div>
+            <div id="crypto-list" class="crypto-grid">
+                <!-- Crypto cards will be dynamically inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Watchlist Page -->
+    <section id="watchlist-page" class="page">
+        <div class="container">
+            <div class="page-header">
+                <h1>My Watchlist</h1>
+                <div id="watchlist-loading" class="spinner"></div>
+            </div>
+            <div id="watchlist-content">
+                <div id="watchlist-empty" style="text-align: center; padding: 40px; display: none;">
+                    <p>Your watchlist is empty. Add coins from the Dashboard to track them here.</p>
+                </div>
+                <div id="watchlist-crypto" class="crypto-grid">
+                    <!-- Watchlist crypto cards will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Page -->
+    <section id="profile-page" class="page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Profile</h1>
+            </div>
+            <div class="profile-card">
+                <div class="profile-info">
+                    <h3>Account Information</h3>
+                    <p><strong>Email:</strong> <span id="profile-email"></span></p>
+                </div>
+                <button id="delete-account" class="btn" style="background-color: var(--red); color: white;">Delete Account</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crypto Detail Modal -->
+    <div id="crypto-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal">&times;</button>
+            <h2 id="modal-crypto-name"></h2>
+            <div class="chart-container">
+                <canvas id="price-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // FIREBASE CONFIGURATION
+        // =============================================
+        // Firebase configuration with provided credentials
+        const firebaseConfig = {
+            apiKey: "AIzaSyB54QDaP08r30FsmSX_kKoQ4KUUVVzaQ4Q",
+            authDomain: "bic-bar.firebaseapp.com",
+            projectId: "bic-bar",
+            storageBucket: "bic-bar.firebasestorage.app",
+            messagingSenderId: "1024147003771",
+            appId: "1:1024147003771:web:0cc32198873dbaeac245de"
+        };
+
+        // CoinGecko API Key
+        const COINGECKO_API_KEY = "CG-cdBCzJ9TWKKUjAFNW6zaPsTa";
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // =============================================
+        // GLOBAL VARIABLES
+        // =============================================
+        let currentUser = null;
+        let cryptoData = [];
+        let userWatchlist = [];
+        let priceChart = null;
+
+        // =============================================
+        // DOM ELEMENTS
+        // =============================================
+        // Pages
+        const loginPage = document.getElementById('login-page');
+        const signupPage = document.getElementById('signup-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const watchlistPage = document.getElementById('watchlist-page');
+        const profilePage = document.getElementById('profile-page');
+
+        // Navigation buttons
+        const dashboardBtn = document.getElementById('dashboard-btn');
+        const watchlistBtn = document.getElementById('watchlist-btn');
+        const profileBtn = document.getElementById('profile-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Auth buttons
+        const showSignupBtn = document.getElementById('show-signup');
+        const showLoginBtn = document.getElementById('show-login');
+
+        // Forms
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+
+        // Content containers
+        const cryptoList = document.getElementById('crypto-list');
+        const watchlistCrypto = document.getElementById('watchlist-crypto');
+        const watchlistEmpty = document.getElementById('watchlist-empty');
+        const profileEmail = document.getElementById('profile-email');
+
+        // Loading indicators
+        const dashboardLoading = document.getElementById('dashboard-loading');
+        const watchlistLoading = document.getElementById('watchlist-loading');
+
+        // Modal
+        const cryptoModal = document.getElementById('crypto-modal');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const modalCryptoName = document.getElementById('modal-crypto-name');
+        const priceChartCanvas = document.getElementById('price-chart');
+
+        // =============================================
+        // AUTHENTICATION FUNCTIONS
+        // =============================================
+
+        /**
+         * Signs up a new user with email and password
+         * @param {string} email - User's email
+         * @param {string} password - User's password
+         */
+        function signUp(email, password) {
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // User created successfully
+                    const user = userCredential.user;
+                    console.log('User created:', user);
+                    
+                    // Create a user document in Firestore
+                    return db.collection('users').doc(user.uid).set({
+                        email: user.email,
+                        watchlist: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                })
+                .then(() => {
+                    alert('Account created successfully!');
+                    showPage('dashboard-page');
+                })
+                .catch((error) => {
+                    console.error('Error creating user:', error);
+                    alert('Error: ' + error.message);
+                });
+        }
+
+        /**
+         * Signs in an existing user with email and password
+         * @param {string} email - User's email
+         * @param {string} password - User's password
+         */
+        function signIn(email, password) {
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // User signed in successfully
+                    console.log('User signed in:', userCredential.user);
+                    showPage('dashboard-page');
+                    loadUserWatchlist();
+                })
+                .catch((error) => {
+                    console.error('Error signing in:', error);
+                    alert('Error: ' + error.message);
+                });
+        }
+
+        /**
+         * Signs out the current user
+         */
+        function signOut() {
+            auth.signOut()
+                .then(() => {
+                    console.log('User signed out');
+                    showPage('login-page');
+                    resetUI();
+                })
+                .catch((error) => {
+                    console.error('Error signing out:', error);
+                });
+        }
+
+        /**
+         * Deletes the current user's account
+         */
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                const user = auth.currentUser;
+                
+                // Delete user document from Firestore first
+                db.collection('users').doc(user.uid).delete()
+                    .then(() => {
+                        // Then delete the user account
+                        return user.delete();
+                    })
+                    .then(() => {
+                        alert('Account deleted successfully');
+                        showPage('login-page');
+                        resetUI();
+                    })
+                    .catch((error) => {
+                        console.error('Error deleting account:', error);
+                        alert('Error: ' + error.message);
+                    });
+            }
+        }
+
+        // =============================================
+        // FIRESTORE DATABASE FUNCTIONS
+        // =============================================
+
+        /**
+         * Loads the current user's watchlist from Firestore
+         */
+        function loadUserWatchlist() {
+            if (!currentUser) return;
+            
+            watchlistLoading.style.display = 'block';
+            
+            db.collection('users').doc(currentUser.uid).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        userWatchlist = doc.data().watchlist || [];
+                        renderWatchlist();
+                    }
+                    watchlistLoading.style.display = 'none';
+                })
+                .catch((error) => {
+                    console.error('Error loading watchlist:', error);
+                    watchlistLoading.style.display = 'none';
+                });
+        }
+
+        /**
+         * Adds a cryptocurrency to the user's watchlist
+         * @param {string} coinId - The ID of the cryptocurrency to add
+         */
+        function addToWatchlist(coinId) {
+            if (!currentUser) {
+                alert('Please log in to add coins to your watchlist');
+                return;
+            }
+            
+            if (userWatchlist.includes(coinId)) {
+                alert('This coin is already in your watchlist');
+                return;
+            }
+            
+            userWatchlist.push(coinId);
+            
+            // Update the user's document in Firestore
+            db.collection('users').doc(currentUser.uid).update({
+                watchlist: userWatchlist
+            })
+            .then(() => {
+                console.log('Coin added to watchlist:', coinId);
+                renderWatchlist();
+            })
+            .catch((error) => {
+                console.error('Error adding to watchlist:', error);
+                alert('Error adding coin to watchlist');
+            });
+        }
+
+        /**
+         * Removes a cryptocurrency from the user's watchlist
+         * @param {string} coinId - The ID of the cryptocurrency to remove
+         */
+        function removeFromWatchlist(coinId) {
+            if (!currentUser) return;
+            
+            userWatchlist = userWatchlist.filter(id => id !== coinId);
+            
+            // Update the user's document in Firestore
+            db.collection('users').doc(currentUser.uid).update({
+                watchlist: userWatchlist
+            })
+            .then(() => {
+                console.log('Coin removed from watchlist:', coinId);
+                renderWatchlist();
+            })
+            .catch((error) => {
+                console.error('Error removing from watchlist:', error);
+                alert('Error removing coin from watchlist');
+            });
+        }
+
+        // =============================================
+        // COINGECKO API FUNCTIONS
+        // =============================================
+
+        /**
+         * Fetches the top 100 cryptocurrencies from CoinGecko API
+         */
+        function fetchTopCryptos() {
+            dashboardLoading.style.display = 'block';
+            
+            // CoinGecko API endpoint for top 100 cryptocurrencies with API key
+            const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=false&x_cg_demo_api_key=${COINGECKO_API_KEY}`;
+            
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    cryptoData = data;
+                    renderCryptoList();
+                    dashboardLoading.style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error fetching crypto data:', error);
+                    dashboardLoading.style.display = 'none';
+                    cryptoList.innerHTML = '<p>Error loading cryptocurrency data. Please try again later.</p>';
+                });
+        }
+
+        /**
+         * Fetches historical price data for a specific cryptocurrency
+         * @param {string} coinId - The ID of the cryptocurrency
+         * @param {number} days - Number of days of historical data to fetch
+         * @returns {Promise} Promise that resolves with the historical data
+         */
+        function fetchHistoricalData(coinId, days = 7) {
+            const url = `https://api.coingecko.com/api/v3/coins/${coinId}/market_chart?vs_currency=usd&days=${days}&x_cg_demo_api_key=${COINGECKO_API_KEY}`;
+            
+            return fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    return data.prices;
+                })
+                .catch(error => {
+                    console.error('Error fetching historical data:', error);
+                    throw error;
+                });
+        }
+
+        // =============================================
+        // UI RENDERING FUNCTIONS
+        // =============================================
+
+        /**
+         * Renders the list of cryptocurrencies on the dashboard
+         */
+        function renderCryptoList() {
+            cryptoList.innerHTML = '';
+            
+            cryptoData.forEach(coin => {
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+                card.setAttribute('data-id', coin.id);
+                
+                const priceChange = coin.price_change_percentage_24h || 0;
+                const priceChangeClass = priceChange >= 0 ? 'positive' : 'negative';
+                const priceChangeText = priceChange >= 0 ? `+${priceChange.toFixed(2)}%` : `${priceChange.toFixed(2)}%`;
+                
+                // Check if coin is in watchlist
+                const isInWatchlist = userWatchlist.includes(coin.id);
+                const watchlistIcon = isInWatchlist ? '★' : '☆';
+                
+                card.innerHTML = `
+                    <div class="crypto-header">
+                        <img src="${coin.image}" alt="${coin.name}" class="crypto-icon">
+                        <div>
+                            <span class="crypto-name">${coin.name}</span>
+                            <span class="crypto-symbol">${coin.symbol.toUpperCase()}</span>
+                        </div>
+                        <button class="watchlist-btn" data-id="${coin.id}">${watchlistIcon}</button>
+                    </div>
+                    <div class="crypto-price">$${coin.current_price.toLocaleString()}</div>
+                    <div class="price-change ${priceChangeClass}">${priceChangeText}</div>
+                `;
+                
+                cryptoList.appendChild(card);
+                
+                // Add event listeners
+                card.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('watchlist-btn')) {
+                        showCryptoModal(coin.id, coin.name);
+                    }
+                });
+                
+                const watchlistBtn = card.querySelector('.watchlist-btn');
+                watchlistBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const coinId = e.target.getAttribute('data-id');
+                    
+                    if (isInWatchlist) {
+                        removeFromWatchlist(coinId);
+                    } else {
+                        addToWatchlist(coinId);
+                    }
+                });
+            });
+        }
+
+        /**
+         * Renders the user's watchlist
+         */
+        function renderWatchlist() {
+            watchlistCrypto.innerHTML = '';
+            
+            if (userWatchlist.length === 0) {
+                watchlistEmpty.style.display = 'block';
+                watchlistCrypto.style.display = 'none';
+                return;
+            }
+            
+            watchlistEmpty.style.display = 'none';
+            watchlistCrypto.style.display = 'grid';
+            
+            // Filter cryptoData to only include coins in the watchlist
+            const watchlistData = cryptoData.filter(coin => userWatchlist.includes(coin.id));
+            
+            watchlistData.forEach(coin => {
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+                card.setAttribute('data-id', coin.id);
+                
+                const priceChange = coin.price_change_percentage_24h || 0;
+                const priceChangeClass = priceChange >= 0 ? 'positive' : 'negative';
+                const priceChangeText = priceChange >= 0 ? `+${priceChange.toFixed(2)}%` : `${priceChange.toFixed(2)}%`;
+                
+                card.innerHTML = `
+                    <div class="crypto-header">
+                        <img src="${coin.image}" alt="${coin.name}" class="crypto-icon">
+                        <div>
+                            <span class="crypto-name">${coin.name}</span>
+                            <span class="crypto-symbol">${coin.symbol.toUpperCase()}</span>
+                        </div>
+                        <button class="watchlist-btn" data-id="${coin.id}">★</button>
+                    </div>
+                    <div class="crypto-price">$${coin.current_price.toLocaleString()}</div>
+                    <div class="price-change ${priceChangeClass}">${priceChangeText}</div>
+                `;
+                
+                watchlistCrypto.appendChild(card);
+                
+                // Add event listeners
+                card.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('watchlist-btn')) {
+                        showCryptoModal(coin.id, coin.name);
+                    }
+                });
+                
+                const watchlistBtn = card.querySelector('.watchlist-btn');
+                watchlistBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const coinId = e.target.getAttribute('data-id');
+                    removeFromWatchlist(coinId);
+                });
+            });
+        }
+
+        /**
+         * Shows the cryptocurrency detail modal with price chart
+         * @param {string} coinId - The ID of the cryptocurrency
+         * @param {string} coinName - The name of the cryptocurrency
+         */
+        function showCryptoModal(coinId, coinName) {
+            modalCryptoName.textContent = `${coinName} Price Chart (7 Days)`;
+            cryptoModal.classList.add('active');
+            
+            // Show loading state
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            
+            priceChartCanvas.innerHTML = '<div class="spinner"></div>';
+            
+            // Fetch historical data and render chart
+            fetchHistoricalData(coinId, 7)
+                .then(prices => {
+                    // Format data for Chart.js
+                    const labels = prices.map(price => {
+                        const date = new Date(price[0]);
+                        return date.toLocaleDateString();
+                    });
+                    
+                    const data = prices.map(price => price[1]);
+                    
+                    // Clear loading spinner
+                    priceChartCanvas.innerHTML = '';
+                    
+                    // Create the chart
+                    const ctx = priceChartCanvas.getContext('2d');
+                    priceChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Price (USD)',
+                                data: data,
+                                borderColor: '#FFC107',
+                                backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    mode: 'index',
+                                    intersect: false,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `$${context.parsed.y.toLocaleString()}`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: false,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.05)'
+                                    },
+                                    ticks: {
+                                        callback: function(value) {
+                                            return '$' + value.toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading chart data:', error);
+                    priceChartCanvas.innerHTML = '<p>Error loading chart data. Please try again.</p>';
+                });
+        }
+
+        /**
+         * Shows the specified page and hides all others
+         * @param {string} pageId - The ID of the page to show
+         */
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show the requested page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation buttons
+            document.querySelectorAll('.nav-links button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Set the active navigation button
+            if (pageId === 'dashboard-page') {
+                dashboardBtn.classList.add('active');
+                if (cryptoData.length === 0) {
+                    fetchTopCryptos();
+                }
+            } else if (pageId === 'watchlist-page') {
+                watchlistBtn.classList.add('active');
+                loadUserWatchlist();
+            } else if (pageId === 'profile-page') {
+                profileBtn.classList.add('active');
+                if (currentUser) {
+                    profileEmail.textContent = currentUser.email;
+                }
+            }
+        }
+
+        /**
+         * Resets the UI to the initial state (logged out)
+         */
+        function resetUI() {
+            cryptoData = [];
+            userWatchlist = [];
+            cryptoList.innerHTML = '';
+            watchlistCrypto.innerHTML = '';
+            watchlistEmpty.style.display = 'block';
+            watchlistCrypto.style.display = 'none';
+        }
+
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+
+        // Authentication form submissions
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            signIn(email, password);
+        });
+
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            signUp(email, password);
+        });
+
+        // Navigation
+        dashboardBtn.addEventListener('click', () => showPage('dashboard-page'));
+        watchlistBtn.addEventListener('click', () => showPage('watchlist-page'));
+        profileBtn.addEventListener('click', () => showPage('profile-page'));
+        logoutBtn.addEventListener('click', signOut);
+
+        // Auth page switching
+        showSignupBtn.addEventListener('click', () => {
+            loginPage.classList.remove('active');
+            signupPage.classList.add('active');
+        });
+
+        showLoginBtn.addEventListener('click', () => {
+            signupPage.classList.remove('active');
+            loginPage.classList.add('active');
+        });
+
+        // Modal
+        closeModalBtn.addEventListener('click', () => {
+            cryptoModal.classList.remove('active');
+            if (priceChart) {
+                priceChart.destroy();
+                priceChart = null;
+            }
+        });
+
+        cryptoModal.addEventListener('click', (e) => {
+            if (e.target === cryptoModal) {
+                cryptoModal.classList.remove('active');
+                if (priceChart) {
+                    priceChart.destroy();
+                    priceChart = null;
+                }
+            }
+        });
+
+        // Profile page actions
+        document.getElementById('delete-account').addEventListener('click', deleteAccount);
+
+        // =============================================
+        // FIREBASE AUTH STATE OBSERVER
+        // =============================================
+
+        /**
+         * Monitors the user's authentication state and updates the UI accordingly
+         */
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                console.log('User is signed in:', user.email);
+                
+                // Show main app pages and hide auth pages
+                loginPage.classList.remove('active');
+                signupPage.classList.remove('active');
+                showPage('dashboard-page');
+                
+                // Load user data
+                loadUserWatchlist();
+                if (cryptoData.length === 0) {
+                    fetchTopCryptos();
+                }
+            } else {
+                // User is signed out
+                currentUser = null;
+                console.log('User is signed out');
+                
+                // Show auth pages and hide main app pages
+                showPage('login-page');
+            }
+        });
+
+        // =============================================
+        // INITIALIZATION
+        // =============================================
+
+        // Initialize the app by showing the login page
+        // The auth state observer will handle page transitions based on login status
+        console.log('Bic Bar application initialized');
+    </script>
+</body>
+</html>
